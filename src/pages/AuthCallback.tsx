@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, AlertCircle } from "lucide-react";
 import { setupPassword, setTokens } from "../api/client";
+import { ApiError, getUserMessage } from "../api/errors";
 
 export default function AuthCallback() {
   const navigate = useNavigate();
@@ -47,16 +48,14 @@ export default function AuthCallback() {
     setLoading(true);
     try {
       const data = await setupPassword(password, hashTokens.access);
-      setTokens(data.access_token, data.refresh_token);
+      setTokens(data.access_token as string, data.refresh_token as string);
       navigate("/", { replace: true });
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Something went wrong";
-      if (message.includes("already set up")) {
+      if (err instanceof ApiError && err.type === "conflict") {
         navigate("/login", { replace: true });
         return;
       }
-      setError(message);
+      setError(getUserMessage(err));
     } finally {
       setLoading(false);
     }

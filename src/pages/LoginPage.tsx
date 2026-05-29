@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Mail, Loader2, AlertCircle } from "lucide-react";
 import { loginStart, loginPassword, setTokens } from "../api/client";
+import { getUserMessage } from "../api/errors";
 
 type LoginState = "email" | "check_email" | "password";
 
@@ -25,7 +26,7 @@ export default function LoginPage() {
         setState("password");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(getUserMessage(err));
     } finally {
       setLoading(false);
     }
@@ -37,10 +38,10 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const data = await loginPassword(email, password);
-      setTokens(data.access_token, data.refresh_token);
+      setTokens(data.access_token as string, data.refresh_token as string);
       navigate("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(getUserMessage(err));
     } finally {
       setLoading(false);
     }
