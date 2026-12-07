@@ -1,13 +1,7 @@
 import { Navigate } from "react-router-dom";
+import { getAccessToken } from "../api/client";
 
-export default function ProtectedRoute({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const token = localStorage.getItem("access_token");
-  if (!token) {
-    return <Navigate to="/login" replace />;
-  }
+export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  if (!getAccessToken()) return <Navigate to="/login" replace />;
   return <>{children}</>;
 }
