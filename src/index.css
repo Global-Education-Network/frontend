@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* `dark:` follows the app's own theme switch, not only the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Semantic colors. Dark values here; light values below override the same names,
+ * so components never pick a color per theme.
+ */
+@theme static {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-bg-primary: #0c0e13; /* canvas */
+  --color-bg-sidebar: #101318;
+  --color-bg-surface: #151920; /* cards, inputs */
+  --color-bg-hover: #1c212a;
+
+  --color-border: #242a35;
+  --color-border-focus: #3b82f6;
+
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
+  /* Accent as text or icon on a tinted background. */
+  --color-accent-light: #60a5fa;
+
+  --color-text-primary: #f3f5f8;
+  --color-text-secondary: #98a2b3;
+  --color-text-placeholder: #687385;
+
+  --color-status-error: #f05252;
+  --color-status-success: #22c55e;
+
+  /* The ink tints are mixed from: white on dark, black on light. Use with an opacity (bg-fill/5). */
+  --color-fill: #ffffff;
+  /* The raised pill of a segmented control. */
+  --color-pill: #2c323d;
+  /* Dims the page behind a modal. */
+  --color-scrim: rgb(0 0 0 / 0.55);
+}
+
+:root {
+  color-scheme: dark;
+  --material-bar: rgb(12 14 19 / 0.72);
+  --material-panel: rgb(21 25 32 / 0.86);
+  --card-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg-primary: #f6f7f9;
+  --color-bg-sidebar: #eef0f3;
+  --color-bg-surface: #ffffff;
+  --color-bg-hover: #f1f3f6;
+
+  --color-border: #e2e5ea;
+  --color-border-focus: #2563eb;
+
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-light: #2563eb;
+
+  --color-text-primary: #0d1117;
+  --color-text-secondary: #5b6474;
+  --color-text-placeholder: #8a93a2;
+
+  --color-status-error: #dc2626;
+  --color-status-success: #15803d;
+
+  --color-fill: #0d1117;
+  --color-pill: #ffffff;
+  --color-scrim: rgb(15 20 30 / 0.28);
+
+  --material-bar: rgb(246 247 249 / 0.75);
+  --material-panel: rgb(255 255 255 / 0.88);
+  --card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px -2px rgb(15 23 42 / 0.05);
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Inter's alternate digits and disambiguated forms read better in UI. */
+:root {
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Lifts cards off the light canvas; flat in dark, where the surface color already separates. */
+@utility shadow-card {
+  box-shadow: var(--card-shadow);
+}
+
+@layer components {
+  /* Floating chrome (top bar, sticky footers): content scrolls underneath.
+     Write only the standard backdrop-filter: the build adds -webkit- for Safari, and given both it keeps just one. */
+  .material-bar {
+    background-color: var(--material-bar);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  /* Larger surfaces read as thicker: denser tint, stronger blur. */
+  .material-panel {
+    background-color: var(--material-panel);
+    backdrop-filter: blur(40px) saturate(180%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .material-bar {
+      background-color: var(--color-bg-primary);
+      backdrop-filter: none;
+    }
+    .material-panel {
+      background-color: var(--color-bg-surface);
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Theme flip: the whole page cross-fades instead of jumping in brightness. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease;
+}
+
+/* Sonner toasts as a translucent material in the app's palette. */
+[data-sonner-toaster] .gen-toast {
+  background: var(--material-panel);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+[data-theme="dark"] [data-sonner-toaster] .gen-toast {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+}
+[data-sonner-toaster] .gen-toast [data-description] {
+  color: var(--color-text-secondary);
+}
+[data-sonner-toaster] .gen-toast[data-type="success"] [data-icon] {
+  color: var(--color-status-success);
+}
+[data-sonner-toaster] .gen-toast[data-type="error"] [data-icon] {
+  color: var(--color-status-error);
+}
+[data-sonner-toaster] .gen-toast [data-button] {
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: 8px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-sonner-toaster] .gen-toast {
+    background: var(--color-bg-surface);
+    backdrop-filter: none;
+  }
+}
