@@ -41,7 +41,8 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <Analytics />
+      {/* Never send the URL hash: Supabase auth links carry access and refresh tokens there. */}
+      <Analytics beforeSend={(event) => ({ ...event, url: event.url.split("#")[0] })} />
     </>
   );
 }
