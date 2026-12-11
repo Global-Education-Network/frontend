@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import AdminRoute from "./components/AdminRoute";
 import AppShell, { HomeRedirect } from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -18,26 +19,29 @@ export default function App() {
   }
 
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/auth/callback" element={<AuthCallback />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <AppShell />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<HomeRedirect />} />
-        <Route path="account" element={<MyAccount />} />
-        <Route path="admin" element={<AdminRoute />}>
-          <Route index element={<Navigate to="registrations" replace />} />
-          <Route path="registrations" element={<AdminPanel />} />
+    <>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <AppShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<HomeRedirect />} />
+          <Route path="account" element={<MyAccount />} />
+          <Route path="admin" element={<AdminRoute />}>
+            <Route index element={<Navigate to="registrations" replace />} />
+            <Route path="registrations" element={<AdminPanel />} />
+          </Route>
         </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Analytics />
+    </>
   );
 }
